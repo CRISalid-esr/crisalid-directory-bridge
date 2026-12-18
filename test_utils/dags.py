@@ -1,25 +1,16 @@
-import datetime
-from typing import Any
-
 import pendulum
 from airflow import DAG
-from airflow.models import DagRun, DagModel
-from airflow.models import TaskInstance
-from airflow.models.dag_version import DagVersion
+from airflow.models import DagModel, TaskInstance
 from airflow.models.dagbundle import DagBundleModel
 from airflow.models.serialized_dag import SerializedDagModel
 from airflow.serialization.serialized_objects import LazyDeserializedDAG
-from airflow.timetables.base import DataInterval
-from airflow.utils.session import provide_session
-from airflow.utils.state import DagRunState
-from airflow.utils.types import DagRunType, DagRunTriggeredByType
+from airflow.utils.session import NEW_SESSION, provide_session
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 BUNDLE_NAME = "tests"
 TEST_DAG_ID = "fixture_dag_id"
 DATA_INTERVAL_START = pendulum.datetime(2024, 1, 1, tz="UTC")
-DATA_INTERVAL_END = DATA_INTERVAL_START + datetime.timedelta(days=1)
 
 
 def assert_dag_dict_equal(structure: dict, dag: DAG) -> None:
@@ -38,95 +29,41 @@ def assert_dag_dict_equal(structure: dict, dag: DAG) -> None:
 
 
 @provide_session
-def create_dag_run(
-        dag,
-        data_interval_start,
-        data_interval_end,
-        logical_date,
-        *,
-        run_id: str | None = None,
-        conf: Any | None = None,
-        state: DagRunState = DagRunState.RUNNING,
-        session: Session,
-) -> DagRun:
-    if run_id is None:
-        run_id = f"manual__{logical_date.isoformat()}"
-
-    # Ensure DagBundle exists
-    bundle = session.scalar(select(DagBundleModel).where(DagBundleModel.name == BUNDLE_NAME))
-    if bundle is None:
-        bundle = DagBundleModel(
-            name=BUNDLE_NAME,
-        )
-        session.add(bundle)
-        session.flush()
-
-    # Ensure DagModel exists
-    dm = session.scalar(select(DagModel).where(DagModel.dag_id == dag.dag_id))
-    if dm is None:
-        dm = DagModel(dag_id=dag.dag_id, bundle_name=BUNDLE_NAME)
-        dm.is_active = True
-        dm.is_paused = False
-        session.add(dm)
-        session.flush()
-    elif dm.bundle_name != BUNDLE_NAME:
-        dm.bundle_name = BUNDLE_NAME
-        session.flush()
-
-    # Serialize DAG to DB
-    lazy = LazyDeserializedDAG.from_dag(dag)
-    SerializedDagModel.write_dag(dag=lazy, bundle_name=BUNDLE_NAME, session=session)
-    session.flush()
-
-    # Get latest dag version
-    dag_version = DagVersion.get_latest_version(dag.dag_id, session=session)
-    if not dag_version:
-        raise RuntimeError(f"No DagVersion found for {dag.dag_id} after serialization")
-
-    # Create DagRun
-    dr = DagRun(
-        dag_id=dag.dag_id,
-        run_id=run_id,
-        run_type=DagRunType.MANUAL,
-        triggered_by=DagRunTriggeredByType.TEST,
-        logical_date=logical_date,
-        data_interval=DataInterval(start=data_interval_start, end=data_interval_end),
-        start_date=data_interval_end,
-        run_after=pendulum.now("UTC"),
-        state=state,
-        conf=conf or {},
-        bundle_version=dag_version.bundle_version,
-    )
-    session.add(dr)
-    session.flush()
-    return dr
-
-
-@provide_session
-def create_task_instance(
-        dag: DAG,
-        dag_run: DagRun,
-        task_id: str,
-        *,
-        session: Session,
-) -> TaskInstance:
+def serialize_dag(dag: DAG, *, session: Session = NEW_SESSION) -> None:
     """
-    Create (and persist) a TaskInstance for task_id for the given dag_run.
+    Register the DAG (bundle, DagModel, serialized DAG) in the metadata database,
+    as the DAG processor would do. Required before running it with dag.test().
+    :param dag: DAG to register
+    :param session: SQLAlchemy session (provided)
+    :return: None
     """
+    if session.scalar(select(DagBundleModel).where(DagBundleModel.name == BUNDLE_NAME)) is None:
+        session.add(DagBundleModel(name=BUNDLE_NAME))
+        session.flush()
 
-    task = dag.get_task(task_id=task_id)
-    serialized = SerializedDagModel.get(dag.dag_id)
-    if not serialized:
-        raise RuntimeError(f"No SerializedDagModel found for {dag.dag_id}")
-
-    ti = TaskInstance(
-        task=task,
-        run_id=dag_run.run_id,
-        dag_version_id=serialized.dag_version_id
-    )
-
-    # Persist so ti.run() can find it cleanly
-    session.add(ti)
+    dag_model = session.scalar(select(DagModel).where(DagModel.dag_id == dag.dag_id))
+    if dag_model is None:
+        dag_model = DagModel(dag_id=dag.dag_id, bundle_name=BUNDLE_NAME)
+        dag_model.is_active = True
+        dag_model.is_paused = False
+        session.add(dag_model)
+    else:
+        dag_model.bundle_name = BUNDLE_NAME
     session.flush()
 
-    return ti
+    SerializedDagModel.write_dag(dag=LazyDeserializedDAG.from_dag(dag),
+                                 bundle_name=BUNDLE_NAME, session=session)
+
+
+def run_task(dag: DAG, task_id: str, logical_date: pendulum.DateTime) -> TaskInstance:
+    """
+    Run the test DAG in-process with dag.test() and return the task instance of task_id.
+    The task outcome is reported by ti.state, its result by ti.xcom_pull(task_ids=task_id).
+    :param dag: DAG to run
+    :param task_id: id of the task instance to return
+    :param logical_date: logical date of the DAG run
+    :return: the finished task instance
+    """
+    serialize_dag(dag)
+    dag_run = dag.test(logical_date=logical_date)
+    return dag_run.get_task_instance(task_id)
