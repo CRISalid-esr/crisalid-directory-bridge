@@ -15,6 +15,7 @@ from tasks.supann_2021.complete_identifiers import complete_identifiers
 from utils.config import get_env_variable
 from utils.dependencies import import_from_path
 from utils.yaml_loader import load_yaml
+from utils.run_date import RUN_TIMESTAMP, triggered_logical_date
 
 logger = logging.getLogger(__name__)
 
@@ -53,10 +54,10 @@ def load_ldap_people():
     trigger_broadcast = TriggerDagRunOperator(
         task_id='trigger_broadcast',
         trigger_dag_id='broadcast_entities',
-        logical_date="{{ logical_date + macros.timedelta(seconds=20) }}",
-        trigger_run_id='ldap_people_run_{{ logical_date.int_timestamp }}',
+        logical_date=triggered_logical_date(20),
+        trigger_run_id=f'ldap_people_run_{RUN_TIMESTAMP}',
         conf={
-            "timestamp": "{{ logical_date.int_timestamp }}",
+            "timestamp": RUN_TIMESTAMP,
             "entity_type": entity_type,
             "entity_source": entity_source,
         },

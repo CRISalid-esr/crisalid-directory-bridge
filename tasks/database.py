@@ -2,9 +2,9 @@ import json
 import logging
 
 from airflow.sdk import task
-from pendulum import DateTime
 
 from utils.redis import get_redis_client, get_redis_conn_id
+from utils.run_date import run_timestamp
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +60,7 @@ def update_database(result: dict, prefix: str, **kwargs) -> list[str]:
     client = get_redis_client()
     for entry in result.values():
         logger.debug(">>> Updating database with entry: %s", entry)
-        date: DateTime = kwargs.get('data_interval_start')
-        timestamp = date.int_timestamp
+        timestamp = run_timestamp(kwargs)
         logger.debug("> Timestamp: %s", timestamp)
         identifier = next(
             (i['value'] for i in entry.get('identifiers', []) if i.get('type') == 'local'),
