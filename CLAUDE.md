@@ -9,17 +9,20 @@
 
 ## Running tests
 
+Use a Python 3.13 virtualenv with `requirements.txt` installed (Airflow 3.4.1); the system Python does not have the
+project dependencies. With `<venv>` its path:
+
 ```bash
-AIRFLOW_HOME=~/airflow-test APP_ENV=TEST /home/joachim/code/cdb-venv313/bin/python -m pytest <test files> -v
+AIRFLOW_HOME=~/airflow-test APP_ENV=TEST <venv>/bin/python -m pytest <test files> -v
 ```
 
-The virtualenv is at `/home/joachim/code/cdb-venv313` (Python 3.13, Airflow 3.4.1). Always use it — the system Python does not have the project dependencies.
-
-Never run the tests with `AIRFLOW_HOME=~/airflow`: the `initialize_airflow_db` fixture calls `resetdb()`, which drops every table of the configured metadata database (there, the local dev Postgres). `~/airflow-test` holds a default config with a SQLite database, generated as in CI:
+Never run the tests with the `AIRFLOW_HOME` of a local Airflow: the `initialize_airflow_db` fixture calls `resetdb()`,
+which drops every table of the configured metadata database. `~/airflow-test` holds a default config with a SQLite
+database, generated as in CI:
 
 ```bash
 mkdir -p ~/airflow-test && ln -sfn "$PWD" ~/airflow-test/dags
-AIRFLOW_HOME=~/airflow-test /home/joachim/code/cdb-venv313/bin/airflow config list --defaults > ~/airflow-test/airflow.cfg
+AIRFLOW_HOME=~/airflow-test <venv>/bin/airflow config list --defaults > ~/airflow-test/airflow.cfg
 echo "load_examples = False" >> ~/airflow-test/airflow.cfg
 ```
 
