@@ -7,6 +7,7 @@ from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOpe
 from tasks.database import update_database, create_redis_connection
 from tasks.fetch_from_spreadsheet import fetch_from_spreadsheet
 from tasks.spreadsheet.convert_spreadsheet_structures import convert_spreadsheet_structures
+from utils.run_date import RUN_TIMESTAMP, triggered_logical_date
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +39,10 @@ def load_spreadsheet_structures():
     trigger_broadcast = TriggerDagRunOperator(
         task_id='trigger_broadcast',
         trigger_dag_id='broadcast_entities',
-        logical_date="{{ logical_date + macros.timedelta(seconds=20) }}",
-        trigger_run_id='spreadsheet_structures_run_{{ logical_date.int_timestamp }}',
+        logical_date=triggered_logical_date(20),
+        trigger_run_id=f'spreadsheet_structures_run_{RUN_TIMESTAMP}',
         conf={
-            "timestamp": "{{ logical_date.int_timestamp }}",
+            "timestamp": RUN_TIMESTAMP,
             "entity_type": entity_type,
             "entity_source": entity_source,
         },

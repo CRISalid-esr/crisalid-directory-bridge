@@ -55,15 +55,17 @@ def serialize_dag(dag: DAG, *, session: Session = NEW_SESSION) -> None:
                                  bundle_name=BUNDLE_NAME, session=session)
 
 
-def run_task(dag: DAG, task_id: str, logical_date: pendulum.DateTime) -> TaskInstance:
+def run_task(dag: DAG, task_id: str, logical_date: pendulum.DateTime | None,
+             run_after: pendulum.DateTime | None = None) -> TaskInstance:
     """
     Run the test DAG in-process with dag.test() and return the task instance of task_id.
     The task outcome is reported by ti.state, its result by ti.xcom_pull(task_ids=task_id).
     :param dag: DAG to run
     :param task_id: id of the task instance to return
-    :param logical_date: logical date of the DAG run
+    :param logical_date: logical date of the DAG run, None for a run without logical date
+    :param run_after: trigger time of the DAG run (default: now)
     :return: the finished task instance
     """
     serialize_dag(dag)
-    dag_run = dag.test(logical_date=logical_date)
+    dag_run = dag.test(logical_date=logical_date, run_after=run_after)
     return dag_run.get_task_instance(task_id)
