@@ -1,6 +1,6 @@
 import logging
 
-from airflow.hooks.base import BaseHook
+from airflow.sdk import BaseHook
 from pika import BlockingConnection, URLParameters
 from pika.exchange_type import ExchangeType
 

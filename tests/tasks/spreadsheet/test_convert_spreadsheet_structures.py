@@ -1,10 +1,7 @@
 import pytest
 from airflow.utils.state import TaskInstanceState
 
-from test_utils.dags import create_dag_run, \
-    DATA_INTERVAL_START, \
-    DATA_INTERVAL_END, \
-    create_task_instance
+from test_utils.dags import run_task
 
 TEST_TASK_ID = "convert_spreadsheet_structures"
 
@@ -48,9 +45,7 @@ def _row(local_id: str, hal_collection: str) -> dict:
 ], indirect=['dag'])
 def test_hal_collection_is_converted(dag, unique_logical_date) -> None:
     """A non-empty hal_collection cell is stripped and set as a top-level field."""
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
 
     assert ti.state == TaskInstanceState.SUCCESS
     result = ti.xcom_pull(task_ids=TEST_TASK_ID)
@@ -67,9 +62,7 @@ def test_hal_collection_is_converted(dag, unique_logical_date) -> None:
 ], indirect=['dag'])
 def test_empty_hal_collection_is_omitted(dag, unique_logical_date) -> None:
     """An empty or whitespace-only hal_collection cell leaves the field out of the record."""
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
 
     assert ti.state == TaskInstanceState.SUCCESS
     result = ti.xcom_pull(task_ids=TEST_TASK_ID)
