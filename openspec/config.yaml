@@ -1,0 +1,17 @@
+schema: spec-driven
+
+context: |
+  Repo conventions, architecture and test commands: see AGENTS.md (source of truth).
+  DAGs broadcast to the CRISalid knowledge graph (IKG) via RabbitMQ; the target
+  message format is defined on the IKG side.
+
+rules:
+  specs:
+    - All data examples are synthetic, never taken from a real database.
+    - One scenario per source failure case (empty, unreachable, deleted entity).
+  design:
+    - Start from the fetch → convert → combine → store → broadcast layout; justify any deviation.
+    - List every new environment variable.
+  tasks:
+    - Include updating .env.example, .env.template and .env.test.
+    - Include pytest tests, with synthetic fixtures only.
