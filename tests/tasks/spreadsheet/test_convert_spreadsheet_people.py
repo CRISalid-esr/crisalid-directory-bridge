@@ -3,10 +3,7 @@ import json
 import pytest
 from airflow.utils.state import TaskInstanceState
 
-from test_utils.dags import create_dag_run, \
-    create_task_instance, \
-    DATA_INTERVAL_START, \
-    DATA_INTERVAL_END
+from test_utils.dags import run_task
 
 TEST_TASK_ID = "convert_spreadsheet_people"
 
@@ -384,9 +381,7 @@ def test_convert_spreadsheet_people(dag, expected_result_path, unique_logical_da
     Test that the csv data are converted to the expected format
     """
     # pylint: disable=duplicate-code
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
 
     with open(expected_result_path, 'r', encoding='utf-8') as f:
         expected_result = json.load(f)

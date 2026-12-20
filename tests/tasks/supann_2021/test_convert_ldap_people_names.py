@@ -2,10 +2,7 @@
 import pytest
 from airflow.utils.state import TaskInstanceState
 
-from test_utils.dags import create_dag_run, \
-    create_task_instance, \
-    DATA_INTERVAL_START, \
-    DATA_INTERVAL_END
+from test_utils.dags import run_task
 
 TEST_TASK_ID = "convert_ldap_people_names"
 
@@ -31,9 +28,7 @@ def test_names_are_converted_from_ldap(dag, unique_logical_date):
     :param unique_logical_date:
     :return:
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -65,9 +60,7 @@ def test_only_last_name_present(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -99,9 +92,7 @@ def test_only_first_name_present(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -137,9 +128,7 @@ def test_language_is_set_to_en(dag, unique_logical_date, monkeypatch):
     :return: None
     """
     monkeypatch.setenv("LDAP_DEFAULT_LANGUAGE", "en")
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {

@@ -3,10 +3,7 @@ import logging
 import pytest
 from airflow.utils.state import TaskInstanceState
 
-from test_utils.dags import create_dag_run, \
-    create_task_instance, \
-    DATA_INTERVAL_START, \
-    DATA_INTERVAL_END
+from test_utils.dags import run_task
 
 TEST_TASK_ID = "convert_ldap_people_identifiers"
 
@@ -33,9 +30,7 @@ def test_identifier_is_converted_from_ldap(dag, unique_logical_date):
     :param unique_logical_date:
     :return:
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -69,9 +64,7 @@ def test_missing_identifier(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -105,9 +98,7 @@ def test_invalid_eppn_format(dag, unique_logical_date,caplog):
     """
     caplog.set_level(logging.WARNING)
 
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -140,9 +131,7 @@ def test_eppn_with_invalid_local_part(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -173,9 +162,7 @@ def test_eppn_with_invalid_domain_part(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -207,9 +194,7 @@ def test_eppn_with_double_at_symbol(dag, unique_logical_date):
     :param unique_logical_date: unique execution date
     :return: None
     """
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {
@@ -243,9 +228,7 @@ def test_eppn_with_invalid_type(dag, unique_logical_date, caplog):
     """
     caplog.set_level(logging.WARNING)
 
-    dag_run = create_dag_run(dag, DATA_INTERVAL_START, DATA_INTERVAL_END, unique_logical_date)
-    ti = create_task_instance(dag, dag_run, TEST_TASK_ID)
-    ti.run(ignore_ti_state=True)
+    ti = run_task(dag, TEST_TASK_ID, unique_logical_date)
     assert ti.state == TaskInstanceState.SUCCESS
     assert ti.xcom_pull(task_ids=TEST_TASK_ID) == {
         "uid=1234,ou=people,dc=example,dc=org": {

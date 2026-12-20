@@ -12,6 +12,7 @@ from tasks.spreadsheet.convert_spreadsheet_structures import convert_spreadsheet
 from tasks.supann_2021.override_ldap_structure_data import override_ldap_structure_data
 from utils.config import get_env_variable
 from utils.dependencies import import_from_path
+from utils.run_date import RUN_TIMESTAMP, triggered_logical_date
 
 logger = logging.getLogger(__name__)
 
@@ -44,10 +45,10 @@ def load_ldap_structures():
     trigger_broadcast = TriggerDagRunOperator(
         task_id='trigger_broadcast',
         trigger_dag_id='broadcast_entities',
-        logical_date="{{ logical_date + macros.timedelta(seconds=10) }}",
-        trigger_run_id='ldap_structures_run_{{ logical_date.int_timestamp }}',
+        logical_date=triggered_logical_date(10),
+        trigger_run_id=f'ldap_structures_run_{RUN_TIMESTAMP}',
         conf={
-            "timestamp": "{{ logical_date.int_timestamp }}",
+            "timestamp": RUN_TIMESTAMP,
             "entity_type": entity_type,
             "entity_source": entity_source,
         },
