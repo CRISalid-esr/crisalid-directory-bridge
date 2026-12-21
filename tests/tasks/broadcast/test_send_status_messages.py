@@ -22,3 +22,16 @@ def test_hal_collection_is_broadcast_in_structures_event(monkeypatch):
     assert body["structures_event"]["type"] == "created"
     assert body["structures_event"]["data"] == data
     assert body["structures_event"]["data"]["hal_collection"] == "https://hal.science/COLLECTION"
+
+
+def test_project_is_broadcast_in_projects_event(monkeypatch):
+    """A project is sent on exchange directory, in projects_event, with the projects prefix."""
+    monkeypatch.setenv("AMQP_PROJECTS_MESSAGE_PREFIX", "event.projects.project.")
+    channel = MagicMock()
+    data = {"identifiers": [{"type": "oscar", "value": "oscar:project:1042"}], "kind": "project"}
+
+    params = _send_status_message(channel, {"status": "created", "data": data}, "projects")
+
+    assert params["exchange"] == "directory"
+    assert params["routing_key"] == "event.projects.project.created.batch"
+    assert json.loads(params["body"]) == {"projects_event": {"type": "created", "data": data}}

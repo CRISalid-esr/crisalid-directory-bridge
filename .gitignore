@@ -7,3 +7,9 @@ __init__.py
 etc
 __pycache__
 AGENTS.local.md
+# data: only the versioned sample files
+/data/*
+!/data/fr-esr-principaux-etablissements-enseignement-superieur.csv
+!/data/fr-esr-structures-recherche-publiques-actives.csv
+!/data/people.csv
+!/data/structures.csv

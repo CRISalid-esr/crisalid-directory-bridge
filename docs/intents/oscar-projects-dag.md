@@ -23,7 +23,8 @@ broadcasts its entities to IKG as JSON messages over RabbitMQ.
   anchored on:
   - the IKG graph model for projects (https://www.esup-portail.org/wiki/spaces/ESUPCRISalid/pages/1676804099/Mod%C3%A9lisation+des+projets);
   - the conventions of the existing structures/people messages (envelope,
-    identifiers, language-tagged labels).
+    identifiers, language-tagged labels), as shown in the message catalog
+    (https://crisalid-esr.github.io/crisalid-deployment/map/message_catalog.html).
 - The field-by-field mapping from the COA schema is a required output of the design.
 
 ## Constraints
@@ -49,12 +50,13 @@ model where it has an attribute, and the COA column name otherwise.
 3. **Full state, not deltas.** An `updated` message replaces the previous state
    of the project subgraph. A nested entity absent from the new message has
    been removed at the source; the consumer is expected to remove it.
-4. **Identity is (`source_system`, `source_key`)**, taken from COA unchanged.
-   COA's `id` is never emitted. The only derived key is the application's:
-   `<funding source_key>:application`.
-5. **Persons and organisations are embedded as source entities**: their COA
-   key, their typed identifiers and their descriptive fields. Matching them to
-   authority entities of the graph is IKG's job.
+4. **Identity is an identifier, as in the existing messages.** No
+   `source_system` or `source_key` field: every entity carries an `identifiers`
+   list of `{type, value}`. Every COA `source_key` becomes an identifier of
+   type `oscar`. See "Identifiers" below. COA's `id` is never emitted.
+5. **Persons and organisations are embedded as source entities**: their
+   identifiers and their descriptive fields. Matching them to authority
+   entities of the graph is IKG's job.
 6. **The link to the project is carried by nesting.** A funding nested under a
    project means "this project has this funding, whatever its status". Whether
    the funding is effective is read from `status`, never from its presence.
@@ -77,6 +79,32 @@ Same envelope as the existing messages, with a new key:
 }
 ```
 
+Routing key, by analogy with the existing directory messages:
+`event.projects.project.<action>.batch`.
+
+### Identifiers
+
+Same convention as the people and structures messages: a list of
+`{type, value}`.
+
+- **Every COA `source_key` is emitted as an identifier of type `oscar`**, on
+  every entity: project, part, funding, contribution, person, organisation.
+  It is the stable identity across runs.
+- **COA's own `identifiers` are emitted unchanged**, with their COA type:
+  `local` where COA says `local`, plus `orcid`, `uai`, `nns`, `siret`,
+  `grant_number`, etc.
+
+| Entity | `oscar` identifier | Other identifiers (from COA, unchanged) |
+|---|---|---|
+| project, part | `oscar:project:1042` | none |
+| funding | `oscar:activity:2087` | `local` (the Oscar number, `2025DRI01234`), `grant_number` |
+| application | derived: `<funding source_key>:application` | none |
+| contribution | `source_key` of the participation or organisation role row | none |
+| person (embedded) | `oscar:person:9311` | `local` (institution login), `orcid`, … |
+| organisation (embedded) | `oscar:organization:6410` | `uai`, `nns`, `siret`, `local`, … |
+
+`source_system` (`oscar-paris1`) is not emitted.
+
 ### Draft message
 
 Values are the invented TIDES example of `coa-target-model.md`.
@@ -86,8 +114,12 @@ Values are the invented TIDES example of `coa-target-model.md`.
   "projects_event": {
     "type": "created",
     "data": {
-      "source_system": "oscar-paris1",
-      "source_key": "oscar:project:1042",
+      "identifiers": [
+        {
+          "type": "oscar",
+          "value": "oscar:project:1042"
+        }
+      ],
       "kind": "project",
       "name": "Trade, Identity and Exchange on the Southern Shores. Coastal Communities in Late Antique Gaul",
       "acronym": "TIDES",
@@ -95,9 +127,15 @@ Values are the invented TIDES example of `coa-target-model.md`.
       "start_date": "2026-01-01",
       "end_date": "2028-12-31",
       "subjects": [
-        {"scheme": "erc", "code": "SH6_3", "label": "Archéologie générale, archéométrie, archéologie des paysages"}
+        {
+          "scheme": "erc",
+          "code": "SH6_3",
+          "label": "Archéologie générale, archéométrie, archéologie des paysages"
+        }
       ],
-      "public_description": {"en": "Between the 3rd and 7th c. CE, the harbours of southern Gaul…"},
+      "public_description": {
+        "en": "Between the 3rd and 7th c. CE, the harbours of southern Gaul…"
+      },
       "internal_description": {},
       "generated_description": {
         "fr": "Le projet TIDES étudie…",
@@ -106,77 +144,176 @@ Values are the invented TIDES example of `coa-target-model.md`.
       "parts": [],
       "contributions": [
         {
-          "source_key": "oscar:participation:1042:9311:principal_investigator",
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:participation:1042:9311:principal_investigator"
+            }
+          ],
           "contributor": {
             "entity": "person",
-            "source_key": "oscar:person:9311",
             "given_name": "Claire",
             "family_name": "Kervella",
-            "identifiers": [{"type": "local", "value": "ckervella"}]
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:person:9311"
+              },
+              {
+                "type": "local",
+                "value": "ckervella"
+              }
+            ]
           },
           "role": "principal_investigator",
           "start_date": "2026-01-01",
           "end_date": "2028-12-31"
         },
         {
-          "source_key": "oscar:activityorganization:5521",
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activityorganization:5521"
+            }
+          ],
           "contributor": {
             "entity": "organisation",
-            "source_key": "oscar:organization:6410",
             "name": "LARIV : Laboratoire des rivages antiques (UMR 9990)",
             "short_name": "UMR 9990 - LARIV",
             "type_label": "Laboratoire",
             "city": "ARLES",
             "url": "https://lariv.example.org/",
             "identifiers": [
-              {"type": "nns", "value": "200012345X"},
-              {"type": "uai", "value": "U990"}
+              {
+                "type": "oscar",
+                "value": "oscar:organization:6410"
+              },
+              {
+                "type": "nns",
+                "value": "200012345X"
+              },
+              {
+                "type": "uai",
+                "value": "U990"
+              }
             ]
           },
           "role": "host_structure",
-          "funding_key": "oscar:activity:2087"
+          "funding": "oscar:activity:2087"
         }
       ],
       "fundings": [
         {
-          "source_key": "oscar:activity:2087",
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activity:2087"
+            },
+            {
+              "type": "local",
+              "value": "2025DRI01234"
+            }
+          ],
           "name": "SUBVENTION – TIDES",
           "status": "ongoing",
           "start_date": "2026-01-01",
           "end_date": "2028-12-31",
-          "monetary_amount": {"value": "184300.00", "currency": "EUR"},
-          "identifiers": [{"type": "local", "value": "2025DRI01234"}],
+          "monetary_amount": {
+            "value": "184300.00",
+            "currency": "EUR"
+          },
           "providers": [
             {
               "organisation": {
                 "entity": "organisation",
-                "source_key": "oscar:organization:6415",
                 "name": "Fondation Exemple",
-                "identifiers": []
+                "identifiers": [
+                  {
+                    "type": "oscar",
+                    "value": "oscar:organization:6415"
+                  }
+                ]
               },
               "position": "funder"
             }
           ],
           "application": {
-            "source_key": "oscar:activity:2087:application",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:activity:2087:application"
+              }
+            ],
             "status": "accepted",
             "addressees": [
               {
-                "organisation": {"entity": "organisation", "source_key": "oscar:organization:6415", "name": "Fondation Exemple", "identifiers": []},
+                "organisation": {
+                  "entity": "organisation",
+                  "name": "Fondation Exemple",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6415"
+                    }
+                  ]
+                },
                 "position": "funder"
               }
             ],
             "requesters": [
               {
-                "agent": {"entity": "person", "source_key": "oscar:person:9311", "given_name": "Claire", "family_name": "Kervella", "identifiers": [{"type": "local", "value": "ckervella"}]},
+                "agent": {
+                  "entity": "person",
+                  "given_name": "Claire",
+                  "family_name": "Kervella",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:person:9311"
+                    },
+                    {
+                      "type": "local",
+                      "value": "ckervella"
+                    }
+                  ]
+                },
                 "position": "principal_investigator"
               },
               {
-                "agent": {"entity": "person", "source_key": "oscar:person:9412", "given_name": "Luca", "family_name": "Ferrandi", "identifiers": []},
+                "agent": {
+                  "entity": "person",
+                  "given_name": "Luca",
+                  "family_name": "Ferrandi",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:person:9412"
+                    }
+                  ]
+                },
                 "position": "principal_investigator"
               },
               {
-                "agent": {"entity": "organisation", "source_key": "oscar:organization:6412", "name": "Université Exemple", "short_name": "Univ. Exemple", "city": "LYON", "identifiers": [{"type": "siret", "value": "12345678900011"}, {"type": "uai", "value": "0999999X"}]},
+                "agent": {
+                  "entity": "organisation",
+                  "name": "Université Exemple",
+                  "short_name": "Univ. Exemple",
+                  "city": "LYON",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6412"
+                    },
+                    {
+                      "type": "siret",
+                      "value": "12345678900011"
+                    },
+                    {
+                      "type": "uai",
+                      "value": "0999999X"
+                    }
+                  ]
+                },
                 "position": "coordinator"
               }
             ]
@@ -194,7 +331,8 @@ Values are the invented TIDES example of `coa-target-model.md`.
 
 | COA column | Message | Note |
 |---|---|---|
-| `source_system`, `source_key` | same | identity |
+| `source_key` | `identifiers[]`, type `oscar` | identity |
+| `source_system` | not emitted | |
 | `parent_key` | nesting under `parts[]` (recursive) | not emitted as a field |
 | `kind`, `code`, `name`, `acronym` | same | `name` is a plain string in COA, language unknown |
 | `status` | `status` | COA `ProjectStatus`, unchanged |
@@ -211,11 +349,11 @@ Values are the invented TIDES example of `coa-target-model.md`.
 
 | COA column | Message | Note |
 |---|---|---|
-| `source_key` | `fundings[].source_key` | |
+| `source_key` | `fundings[].identifiers[]`, type `oscar` | identity |
 | `name`, `start_date`, `end_date` | same | |
 | `status` | `fundings[].status` | COA `FundingStatus`, unchanged |
 | `amount`, `currency` | `monetary_amount {value, currency}` | `value` as a decimal string |
-| `identifiers` | `identifiers[]` | types `grant_number`, `local` |
+| `identifiers` | `fundings[].identifiers[]` | unchanged: `local` (the Oscar number), `grant_number` |
 
 **`participation`**
 
@@ -237,7 +375,7 @@ current role.
 |---|---|
 | `funder`, `co_funder` | `application.addressees[]` always; `fundings[].providers[]` when the funding is effective; `position` = the COA role |
 | `coordinator`, `beneficiary`, `associated_partner`, `affiliated_entity`, `subcontractor` | `application.requesters[]`, `position` = the COA role |
-| `host_structure`, `managing_structure` | `contributions[]` of the project, `role` = the COA role, with `funding_key` kept for traceability |
+| `host_structure`, `managing_structure` | `contributions[]` of the project, `role` = the COA role, with `funding` (the funding's `oscar` identifier) kept for traceability |
 
 **Not read at all:** `file_version`, and everything in schema `coa_internal`.
 
@@ -293,8 +431,9 @@ are attached.
 | `application.requesters[]` | `(agent)-[:IS_REQUESTER_IN {position}]->(:FundingApplication)` |
 | `application.addressees[]` | `(:Organisation)-[:IS_ADDRESSEE_OF {position}]->(:FundingApplication)` |
 
-The graph model has no attribute yet for the three descriptions; that is a
-change on the IKG side. Calls and call axes are not in COA and are out of this
+The graph model has no attribute yet for the three descriptions, and `oscar`
+is a new identifier type for IKG (projects, fundings, persons, organisations);
+both are changes on the IKG side. Calls and call axes are not in COA and are out of this
 change.
 
 ### Contract artefacts
@@ -328,5 +467,11 @@ change.
    `extracted_at` beside `generated_description`?
 9. **`planned_hours`** on work package participations has no place in the
     graph model: drop it, or carry it?
-10. **Identifier types.** COA allows `vat` and `duns` for organisations, which
-    IKG's `OrganizationIdentifierType` does not know.
+10. **Person `local` value.** The catalog example uses an eppn
+    (`mlefebvre@univ-example.fr`); COA holds a login (`ckervella`). Matching
+    with the people already in the graph needs the same value on both sides.
+11. **Uniqueness without `source_system`.** An `oscar` value such as
+    `oscar:project:1042` is unique for one Oscar instance. If two instances
+    ever feed the same graph, the value needs the instance in it.
+12. **Other identifier types.** COA allows `vat` and `duns` for organisations,
+    which IKG's `OrganizationIdentifierType` does not know.

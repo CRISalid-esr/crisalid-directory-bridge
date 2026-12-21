@@ -48,6 +48,18 @@ API, the institutional LDAP directory and the Excel file upload endpoint.
 The bridge will convert the data from these sources into a common format and broadcast it to the CRISalid knowledge
 graph, wich will apply rules defined at the institution level to merge and deduplicate the data.
 
+### Research projects from Oscar
+
+The `load_oscar_projects` DAG reads the database of
+[crisalid-oscar-adapter](https://github.com/CRISalid-esr/crisalid-oscar-adapter) (COA), schema `coa`, read-only,
+and broadcasts one `projects_event` message per research project, with its work packages, contributions, fundings
+and funding applications. The message format is defined by the JSON Schema in `contracts/projects_event/`, with
+synthetic example messages that consumers can reuse as fixtures.
+
+Configuration: `COA_POSTGRES_CONN_ID` (Airflow connection id of the COA database, declared by
+`AIRFLOW_CONN_<ID>`, read-only role recommended) and `AMQP_PROJECTS_MESSAGE_PREFIX` (routing key prefix, default
+`event.projects.project.`).
+
 ## Installation
 
 CRISalid directory bridge is a set of configurable pipelines implemented as Airflow DAGs.

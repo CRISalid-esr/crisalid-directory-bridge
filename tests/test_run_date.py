@@ -12,6 +12,7 @@ from utils.run_date import run_timestamp
 LOAD_DAG_IDS = [
     "load_ldap_people",
     "load_ldap_structures",
+    "load_oscar_projects",
     "load_pg_people",
     "load_spreadsheet_people",
     "load_spreadsheet_structures",

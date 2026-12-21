@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 PREFIXES = {
     "people": "AMQP_PEOPLE_MESSAGE_PREFIX",
     "structures": "AMQP_STRUCTURES_MESSAGE_PREFIX",
+    "projects": "AMQP_PROJECTS_MESSAGE_PREFIX",
 }
 
 

@@ -47,6 +47,7 @@ echo "load_examples = False" >> ~/airflow-test/airflow.cfg
 | `load_ldap_people` | LDAP (SUPANN 2021) | People |
 | `load_spreadsheet_structure` | CSV spreadsheet | Structures |
 | `load_spreadsheet_people` | CSV spreadsheet | People |
+| `load_oscar_projects` | COA database (PostgreSQL, schema `coa`) | Research projects |
 
 ### Task layout
 
@@ -128,6 +129,29 @@ The IKG model accepts `contacts` (converted internally to `addresses`/`electroni
 | `library` | `scientific_services` |
 | `pedagogy` | `teaching` |
 | `organization` | filtered at LDAP level (not ingested) |
+
+## Oscar projects DAG (`load_oscar_projects`)
+
+Unlike the other load DAGs, it has no per-field conversion tasks and no `combine_batch_results`: the output is a
+tree (project, parts, contributions, fundings, applications), built by one pure function.
+
+```
+create_redis_connection ----------------------------------------------+
+check_coa_model_version -> fetch_coa_tables -> convert_coa_projects -> update_database -> trigger_broadcast
+```
+
+- `tasks/oscar/fetch_coa.py`: read-only, schema `coa` only, explicit column lists (never `file_version`,
+  `coa_internal`, Oscar's own `description`, labels or extraction columns). Fails on a COA model version other
+  than `0.3.x` (`SUPPORTED_MODEL_VERSION`).
+- `tasks/oscar/convert_coa_projects.py`: `convert_projects(tables)` returns one document per top-level project,
+  validated against `contracts/projects_event/schema.json`. Raises on an empty source, so that an emptied COA
+  never turns every project into a `deleted` event.
+- Stored under `projects:oscar:<oscar identifier>` (`update_database(..., identifier_type="oscar")`), broadcast
+  by `broadcast_entities` as `projects_event` on exchange `directory`.
+- Message contract: `contracts/projects_event/` (JSON Schema, format version in `x-format-version`, synthetic
+  examples). Bump the version on any breaking change. The field mapping from COA is specified in
+  the `projects-event-format` OpenSpec capability.
+- Environment: `COA_POSTGRES_CONN_ID`, `AIRFLOW_CONN_COA_DATABASE`, `AMQP_PROJECTS_MESSAGE_PREFIX`.
 
 ## Claude Code commands (`.claude/commands/`)
 

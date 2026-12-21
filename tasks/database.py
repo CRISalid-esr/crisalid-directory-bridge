@@ -47,12 +47,14 @@ def read_entities_with_scores_from_redis(entity_keys: list[str], timestamp: str)
 
 
 @task
-def update_database(result: dict, prefix: str, **kwargs) -> list[str]:
+def update_database(result: dict, prefix: str, identifier_type: str = "local",
+                    **kwargs) -> list[str]:
     """
     Update the database with the result of a task.
 
     :param result: the converted result
     :param prefix: the prefix to use for the Redis key
+    :param identifier_type: type of the identifier whose value ends the Redis key
     :param kwargs:
     :return:
     """
@@ -63,7 +65,7 @@ def update_database(result: dict, prefix: str, **kwargs) -> list[str]:
         timestamp = run_timestamp(kwargs)
         logger.debug("> Timestamp: %s", timestamp)
         identifier = next(
-            (i['value'] for i in entry.get('identifiers', []) if i.get('type') == 'local'),
+            (i['value'] for i in entry.get('identifiers', []) if i.get('type') == identifier_type),
             None
         )
         assert identifier is not None, f"Identifier is None in {entry}"
