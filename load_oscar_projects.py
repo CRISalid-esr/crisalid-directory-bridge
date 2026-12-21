@@ -52,6 +52,7 @@ def load_oscar_projects():
         identifier_type="oscar",
     )
 
+    # pylint: disable=duplicate-code
     trigger_broadcast = TriggerDagRunOperator(
         task_id='trigger_broadcast',
         trigger_dag_id='broadcast_entities',
