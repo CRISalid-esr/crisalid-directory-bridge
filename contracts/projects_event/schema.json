@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crisalid-esr.github.io/contracts/projects_event/0.1.0/schema.json",
+  "title": "projects_event",
+  "description": "Message broadcast by the CRISalid directory bridge for one research project and its subgraph. Format version 0.1.0.",
+  "x-format-version": "0.1.0",
+  "type": "object",
+  "required": ["projects_event"],
+  "additionalProperties": false,
+  "properties": {
+    "projects_event": {
+      "type": "object",
+      "required": ["type", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["created", "updated", "unchanged", "deleted"]},
+        "data": {"$ref": "#/$defs/project"}
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "identifier": {
+      "type": "object",
+      "required": ["type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "minLength": 1},
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "identifiers": {
+      "description": "Exactly one identifier of type oscar, the COA source_key; other identifiers are passed through from COA.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/identifier"},
+      "contains": {
+        "type": "object",
+        "properties": {"type": {"const": "oscar"}},
+        "required": ["type"]
+      },
+      "minContains": 1,
+      "maxContains": 1
+    },
+    "literal": {
+      "type": "object",
+      "required": ["value", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "string", "minLength": 1},
+        "language": {"type": "string", "minLength": 2}
+      }
+    },
+    "literals": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/literal"},
+      "minItems": 1
+    },
+    "subject": {
+      "type": "object",
+      "required": ["scheme"],
+      "additionalProperties": false,
+      "properties": {
+        "scheme": {"enum": ["erc", "local", "keyword"]},
+        "code": {"type": "string"},
+        "label": {"type": "string"}
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": ["entity", "identifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {"const": "person"},
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "given_name": {"type": "string"},
+        "family_name": {"type": "string"}
+      }
+    },
+    "organisation": {
+      "type": "object",
+      "required": ["entity", "identifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {"const": "organisation"},
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "name": {"type": "string"},
+        "short_name": {"type": "string"},
+        "type_label": {"type": "string"},
+        "country_code": {"type": "string", "pattern": "^[A-Z]{2}$"},
+        "city": {"type": "string"},
+        "url": {"type": "string"}
+      }
+    },
+    "agent": {
+      "oneOf": [
+        {"$ref": "#/$defs/person"},
+        {"$ref": "#/$defs/organisation"}
+      ]
+    },
+    "contribution": {
+      "type": "object",
+      "required": ["identifiers", "contributor", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "contributor": {"$ref": "#/$defs/agent"},
+        "role": {
+          "enum": [
+            "principal_investigator", "project_member", "project_manager",
+            "host_structure", "managing_structure",
+            "coordinator", "beneficiary", "associated_partner", "affiliated_entity", "subcontractor"
+          ]
+        },
+        "start_date": {"$ref": "#/$defs/date"},
+        "end_date": {"$ref": "#/$defs/date"},
+        "funding": {
+          "description": "oscar identifier of the funding the contribution was recorded on.",
+          "type": "string"
+        }
+      }
+    },
+    "funder": {
+      "type": "object",
+      "required": ["organisation", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "organisation": {"$ref": "#/$defs/organisation"},
+        "position": {"enum": ["funder", "co_funder"]}
+      }
+    },
+    "requester": {
+      "type": "object",
+      "required": ["agent", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "agent": {"$ref": "#/$defs/agent"},
+        "position": {
+          "enum": [
+            "principal_investigator",
+            "coordinator", "beneficiary", "associated_partner", "affiliated_entity", "subcontractor"
+          ]
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "required": ["identifiers", "addressees", "requesters"],
+      "additionalProperties": false,
+      "properties": {
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "status": {"enum": ["in_preparation", "submitted", "rejected", "accepted"]},
+        "addressees": {"type": "array", "items": {"$ref": "#/$defs/funder"}},
+        "requesters": {"type": "array", "items": {"$ref": "#/$defs/requester"}}
+      }
+    },
+    "funding": {
+      "type": "object",
+      "required": ["identifiers", "providers", "application"],
+      "additionalProperties": false,
+      "properties": {
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "name": {"type": "string"},
+        "status": {
+          "enum": ["planned", "requested", "granted", "not_granted", "ongoing", "completed", "terminated"]
+        },
+        "start_date": {"$ref": "#/$defs/date"},
+        "end_date": {"$ref": "#/$defs/date"},
+        "monetary_amount": {
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "pattern": "^-?[0-9]+\\.[0-9]{2}$"},
+            "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+          }
+        },
+        "providers": {"type": "array", "items": {"$ref": "#/$defs/funder"}},
+        "application": {"$ref": "#/$defs/application"}
+      }
+    },
+    "node": {
+      "description": "A project, work package or task.",
+      "type": "object",
+      "required": ["identifiers", "kind", "names", "subjects", "parts", "contributions", "fundings"],
+      "additionalProperties": false,
+      "properties": {
+        "identifiers": {"$ref": "#/$defs/identifiers"},
+        "kind": {"enum": ["project", "work_package", "task"]},
+        "code": {"type": "string"},
+        "names": {"$ref": "#/$defs/literals"},
+        "acronym": {"type": "string"},
+        "status": {"enum": ["in_preparation", "awaiting_start", "ongoing", "completed", "aborted"]},
+        "start_date": {"$ref": "#/$defs/date"},
+        "end_date": {"$ref": "#/$defs/date"},
+        "subjects": {"type": "array", "items": {"$ref": "#/$defs/subject"}},
+        "public_description": {"$ref": "#/$defs/literals"},
+        "internal_description": {"$ref": "#/$defs/literals"},
+        "generated_description": {"$ref": "#/$defs/literals"},
+        "parts": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/node"},
+              {"properties": {"kind": {"enum": ["work_package", "task"]}}}
+            ]
+          }
+        },
+        "contributions": {"type": "array", "items": {"$ref": "#/$defs/contribution"}},
+        "fundings": {"type": "array", "items": {"$ref": "#/$defs/funding"}}
+      }
+    },
+    "project": {
+      "allOf": [
+        {"$ref": "#/$defs/node"},
+        {"properties": {"kind": {"const": "project"}}}
+      ]
+    }
+  }
+}

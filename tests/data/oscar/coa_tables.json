@@ -1,0 +1,377 @@
+{
+ "project": [
+  {
+   "source_key": "oscar:project:1042",
+   "parent_key": null,
+   "kind": "project",
+   "code": null,
+   "name": "Trade, Identity and Exchange on the Southern Shores",
+   "acronym": "TIDES",
+   "status": "ongoing",
+   "start_date": "2026-01-01",
+   "end_date": "2028-12-31",
+   "subjects": [
+    {
+     "scheme": "erc",
+     "code": "SH6_3",
+     "label": "Archéologie générale, archéométrie, archéologie des paysages"
+    }
+   ],
+   "public_description": {
+    "en": "Between the 3rd and 7th c. CE, the harbours of southern Gaul linked inland towns to Mediterranean trade."
+   },
+   "internal_description": {},
+   "generated_description": {
+    "fr": "Le projet étudie les ports du sud de la Gaule.",
+    "en": "The project studies the harbours of southern Gaul."
+   }
+  },
+  {
+   "source_key": "oscar:project:2003",
+   "parent_key": null,
+   "kind": "project",
+   "code": null,
+   "name": "Synthetic aborted project",
+   "acronym": null,
+   "status": "aborted",
+   "start_date": "2024-01-01",
+   "end_date": "2025-06-30",
+   "subjects": [],
+   "public_description": {},
+   "internal_description": {},
+   "generated_description": {}
+  },
+  {
+   "source_key": "oscar:workpackage:12",
+   "parent_key": "oscar:project:1042",
+   "kind": "work_package",
+   "code": "WP1",
+   "name": "Harbour survey",
+   "acronym": null,
+   "status": null,
+   "start_date": "2026-01-01",
+   "end_date": null,
+   "subjects": [],
+   "public_description": {},
+   "internal_description": {},
+   "generated_description": {}
+  },
+  {
+   "source_key": "oscar:workpackage:13",
+   "parent_key": "oscar:workpackage:12",
+   "kind": "task",
+   "code": "T1.1",
+   "name": "Sonar campaign",
+   "acronym": null,
+   "status": null,
+   "start_date": null,
+   "end_date": null,
+   "subjects": [],
+   "public_description": {},
+   "internal_description": {},
+   "generated_description": {}
+  },
+  {
+   "source_key": "oscar:workpackage:40",
+   "parent_key": "oscar:project:9000",
+   "kind": "work_package",
+   "code": null,
+   "name": "Part of a deleted project",
+   "acronym": null,
+   "status": null,
+   "start_date": null,
+   "end_date": null,
+   "subjects": [],
+   "public_description": {},
+   "internal_description": {},
+   "generated_description": {}
+  }
+ ],
+ "funding": [
+  {
+   "source_key": "oscar:activity:2087",
+   "project_key": "oscar:project:1042",
+   "name": "SUBVENTION – TIDES",
+   "status": "ongoing",
+   "start_date": "2026-01-01",
+   "end_date": "2028-12-31",
+   "amount": "184300.00",
+   "currency": "EUR",
+   "identifiers": [
+    {
+     "type": "local",
+     "value": "2025DRI01234"
+    }
+   ]
+  },
+  {
+   "source_key": "oscar:activity:2088",
+   "project_key": "oscar:project:1042",
+   "name": "ANR – TIDES",
+   "status": "requested",
+   "start_date": null,
+   "end_date": null,
+   "amount": "250000.00",
+   "currency": "EUR",
+   "identifiers": []
+  },
+  {
+   "source_key": "oscar:activity:2089",
+   "project_key": "oscar:project:1042",
+   "name": "ERC – TIDES",
+   "status": "not_granted",
+   "start_date": null,
+   "end_date": null,
+   "amount": null,
+   "currency": null,
+   "identifiers": []
+  },
+  {
+   "source_key": "oscar:activity:3002",
+   "project_key": "oscar:project:2003",
+   "name": null,
+   "status": "completed",
+   "start_date": null,
+   "end_date": null,
+   "amount": null,
+   "currency": null,
+   "identifiers": [
+    {
+     "type": "grant_number",
+     "value": "101000000"
+    }
+   ]
+  },
+  {
+   "source_key": "oscar:activity:9999",
+   "project_key": "oscar:project:9000",
+   "name": null,
+   "status": "ongoing",
+   "start_date": null,
+   "end_date": null,
+   "amount": null,
+   "currency": null,
+   "identifiers": []
+  }
+ ],
+ "participation": [
+  {
+   "source_key": "oscar:participation:1042:9412:principal_investigator",
+   "project_key": "oscar:project:1042",
+   "funding_key": null,
+   "person_key": "oscar:person:9412",
+   "role": "principal_investigator",
+   "start_date": "2026-01-01",
+   "end_date": "2028-12-31"
+  },
+  {
+   "source_key": "oscar:participation:1042:9311:requester:2087",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2087",
+   "person_key": "oscar:person:9311",
+   "role": "requester",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:participation:1042:9500:project_member",
+   "project_key": "oscar:project:1042",
+   "funding_key": null,
+   "person_key": "oscar:person:9500",
+   "role": "project_member",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:workpackageperson:77",
+   "project_key": "oscar:workpackage:12",
+   "funding_key": null,
+   "person_key": "oscar:person:9412",
+   "role": "project_member",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:participation:9000:9311:principal_investigator",
+   "project_key": "oscar:project:9000",
+   "funding_key": null,
+   "person_key": "oscar:person:9311",
+   "role": "principal_investigator",
+   "start_date": null,
+   "end_date": null
+  }
+ ],
+ "organisation_role": [
+  {
+   "source_key": "oscar:activityorganization:5521",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2087",
+   "organisation_key": "oscar:organization:6410",
+   "role": "host_structure",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5531",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2088",
+   "organisation_key": "oscar:organization:6410",
+   "role": "host_structure",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5522",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2087",
+   "organisation_key": "oscar:organization:6415",
+   "role": "funder",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5532",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2088",
+   "organisation_key": "oscar:organization:6415",
+   "role": "funder",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5524",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2087",
+   "organisation_key": "oscar:organization:6420",
+   "role": "co_funder",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5523",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2087",
+   "organisation_key": "oscar:organization:6412",
+   "role": "beneficiary",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:5541",
+   "project_key": "oscar:project:1042",
+   "funding_key": "oscar:activity:2089",
+   "organisation_key": "oscar:organization:6412",
+   "role": "beneficiary",
+   "start_date": null,
+   "end_date": null
+  },
+  {
+   "source_key": "oscar:activityorganization:6001",
+   "project_key": "oscar:project:2003",
+   "funding_key": "oscar:activity:3002",
+   "organisation_key": "oscar:organization:6412",
+   "role": "coordinator",
+   "start_date": null,
+   "end_date": null
+  }
+ ],
+ "person": [
+  {
+   "source_key": "oscar:person:9311",
+   "given_name": "Claire",
+   "family_name": "Kervella",
+   "identifiers": [
+    {
+     "type": "local",
+     "value": "ckervella"
+    },
+    {
+     "type": "eppn",
+     "value": "ckervella@univ-example.fr"
+    }
+   ]
+  },
+  {
+   "source_key": "oscar:person:9412",
+   "given_name": "Luca",
+   "family_name": "Ferrandi",
+   "identifiers": []
+  },
+  {
+   "source_key": "oscar:person:9500",
+   "given_name": "Marie",
+   "family_name": "Exemple",
+   "identifiers": [
+    {
+     "type": "orcid",
+     "value": "0000-0000-0000-0002"
+    }
+   ]
+  }
+ ],
+ "organisation": [
+  {
+   "source_key": "oscar:organization:6410",
+   "name": "LARIV : Laboratoire des rivages antiques (UMR 9990)",
+   "short_name": "UMR 9990 - LARIV",
+   "type_label": "Laboratoire",
+   "country_code": "FR",
+   "city": "ARLES",
+   "url": null,
+   "identifiers": [
+    {
+     "type": "nns",
+     "value": "200012345X"
+    },
+    {
+     "type": "uai",
+     "value": "U990"
+    }
+   ]
+  },
+  {
+   "source_key": "oscar:organization:6412",
+   "name": "Université Exemple",
+   "short_name": "Univ. Exemple",
+   "type_label": null,
+   "country_code": "FR",
+   "city": "LYON",
+   "url": "https://www.univ-exemple.example/",
+   "identifiers": [
+    {
+     "type": "siret",
+     "value": "12345678900011"
+    },
+    {
+     "type": "uai",
+     "value": "0999999X"
+    }
+   ]
+  },
+  {
+   "source_key": "oscar:organization:6415",
+   "name": "Fondation Exemple",
+   "short_name": null,
+   "type_label": null,
+   "country_code": null,
+   "city": null,
+   "url": null,
+   "identifiers": []
+  },
+  {
+   "source_key": "oscar:organization:6420",
+   "name": "Example Research Foundation",
+   "short_name": null,
+   "type_label": null,
+   "country_code": "DE",
+   "city": "BERLIN",
+   "url": null,
+   "identifiers": [
+    {
+     "type": "vat",
+     "value": "DE000000000"
+    }
+   ]
+  }
+ ]
+}

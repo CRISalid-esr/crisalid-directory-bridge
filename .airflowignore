@@ -1,0 +1,5 @@
+.venv/
+venv/
+tests/
+test_utils/
+openspec/

@@ -4,6 +4,7 @@
 !docker-requirements.txt
 
 !conf/
+!contracts/
 !tasks/
 !utils/
 
